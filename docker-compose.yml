@@ -1,20 +1,30 @@
 version: '3'
 services:
+  #############################################################
+  # FreeSWITCH – used by backend + LiveKit
+  #############################################################
   freeswitch:
     image: safarov/freeswitch:latest
     platform: linux/amd64
+    privileged: true
+    cap_add:
+      - SYS_NICE
     ports:
-      - "5060:5060/udp"    # SIP signaling
-      - "5080:5080/udp"    # SIP signaling (alternative)
-      - "8021:8021"        # Event Socket for LiveKit
-      - "30000-30010:30000-30010/udp"  # RTP media ports
+      - "5060:5060/udp"
+      - "5080:5080/udp"
+      - "8021:8021"
+      - "30000-30010:30000-30010/udp"
     volumes:
-      - ./freeswitch-config:/etc/freeswitch
+      - ./configs/freeswitch:/etc/freeswitch
+      - ./configs/freeswitch-sounds:/usr/share/freeswitch/sounds
+      - ./configs/freeswitch-logs/freeswitch.log:/var/log/freeswitch/freeswitch.log
+      - /etc/ssl:/etc/ssl:ro
     environment:
-      - SOUND_RATES=8000,16000
-      - SOUND_TYPES=wav
+      - SOUND_RATES=2000:48000
+      - SOUND_TYPES=en-us-allison
+      - EPMD=false
+      - DUMPCAP=false
       - FREESWITCH_LOG_LEVEL=INFO
-      # FreeSWITCH Configuration
       - FREESWITCH_DEFAULT_PASSWORD=${FREESWITCH_DEFAULT_PASSWORD}
       - FREESWITCH_DOMAIN=${FREESWITCH_DOMAIN}
       - FREESWITCH_HOLD_MUSIC=${FREESWITCH_HOLD_MUSIC}
@@ -22,30 +32,27 @@ services:
       - FREESWITCH_EXTERNAL_RTP_PORT_MIN=30000
       - FREESWITCH_EXTERNAL_RTP_PORT_MAX=30010
       - RESTAURANT_PHONE_NUMBER=${RESTAURANT_PHONE_NUMBER}
-      # LiveKit Configuration
       - LIVEKIT_URL=${LIVEKIT_URL}
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
-      # SIP Provider Configuration
       - SIP_USERNAME=${SIP_USERNAME}
       - SIP_PASSWORD=${SIP_PASSWORD}
       - SIP_REALM=${SIP_REALM}
       - SIP_PROXY=${SIP_PROXY}
     networks:
       - restaurant-net
-    privileged: true
-    cap_add:
-      - SYS_NICE
     depends_on:
       - livekit
-  
-  # LiveKit server for media processing
+
+  #############################################################
+  # LiveKit
+  #############################################################
   livekit:
     image: livekit/livekit-server:latest
     ports:
-      - "7880:7880"   # WebSocket
-      - "7881:7881"   # WebSocket with TLS  
-      - "7882:7882/udp"  # TURN/UDP
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
       - "16384-16394/udp"
     volumes:
       - ./livekit-config.yaml:/etc/livekit.yaml:ro
@@ -53,7 +60,27 @@ services:
     networks:
       - restaurant-net
 
-  # Restaurant AI Assistant (your app)
+  #############################################################
+  # FreePBX – runs in HOST NETWORK for stability
+  #############################################################
+  # freepbx:
+  #   image: flaviostutz/freepbx
+  #   container_name: freepbx
+  #   network_mode: host     # IMPORTANT
+  #   privileged: true       # NECESSARY for iptables + fail2ban
+  #   ports:
+  #     - "8080:80"            # Map host 8080 to container 80
+  #     - "5160:5160/udp"
+  #     - "18000-18100:18000-18100/udp"
+  #   environment:
+  #     - ADMIN_PASSWORD=your_admin_password
+  #   volumes:
+  #     # - ./freepbx_data:/var/www/html
+  #     - ./recordings:/var/spool/asterisk/monitor
+
+  #############################################################
+  # Backend
+  #############################################################
   backend:
     build: .
     ports:
@@ -68,7 +95,6 @@ services:
       - CARTESIA_API_KEY=${CARTESIA_API_KEY}
       - CARTESIA_VOICE_ID=${CARTESIA_VOICE_ID}
       - FIREBASE_SERVICE_ACCOUNT_PATH=/app/service.json
-      # LiveKit connection
       - LIVEKIT_URL=${LIVEKIT_URL}
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
@@ -79,7 +105,9 @@ services:
       - freeswitch
     command: python main.py dev
 
-  # Menu management service
+  #############################################################
+  # Tools: Menu Seeder
+  #############################################################
   menu-seeder:
     build: .
     volumes:
@@ -93,6 +121,9 @@ services:
       - tools
     command: python scripts/quick_seed.py
 
+#############################################################
+# Networks
+#############################################################
 networks:
   restaurant-net:
     driver: bridge
