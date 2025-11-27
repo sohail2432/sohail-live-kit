@@ -29,7 +29,11 @@ sudo chown -R smart:smart /home/smart/WORKING/vocare/configs/freeswitch/tls
 
 
 
-
+<!-- Delete Catch -->
+sudo rm -rf configs/freeswitch/
+docker volume ls
+docker volume prune
+docker volume rm volume_name
 
 <!-- old -->
 docker logs --tail 200 smart-ai-agent_freeswitch_1
