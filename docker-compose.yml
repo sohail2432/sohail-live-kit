@@ -20,7 +20,7 @@ services:
       - ./configs/freeswitch-logs/freeswitch.log:/var/log/freeswitch/freeswitch.log
       - /etc/ssl:/etc/ssl:ro
     environment:
-      - SOUND_RATES=2000:48000
+      - SOUND_RATES=48000
       - SOUND_TYPES=en-us-allison
       - EPMD=false
       - DUMPCAP=false

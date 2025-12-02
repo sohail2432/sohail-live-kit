@@ -1,15 +1,22 @@
-<your-project-root>/configs/freeswitch/sip_profiles/internal.xml
-<your-project-root>/configs/freeswitch/sip_profiles/external.xml
+1.Disable IPv6 SIP profiles in FreeSWITCH (simplest)
+docker exec -it vocare_freeswitch_1 /bin/sh
+cd /etc/freeswitch/sip_profiles
+mv internal-ipv6.xml internal-ipv6.xml.disabled
+mv external-ipv6.xml external-ipv6.xml.disabled
+exit
+docker restart vocare_freeswitch_1
 
-What to edit inside these files:
+...............................................................................
+...............................................................................
+replase
+:: to 0.0.0.0
 
-Find the <param name="sip-ip" value="..."/> line and set it to:
+verto.conf.xml
 
-<param name="sip-ip" value="0.0.0.0"/>
+<settings>
+  <param name="bind-params" value=""/>
+</settings>
 
-...................
-
-/usr/local/freeswitch/conf/autoload_configs/event_socket.conf.xml
-<param name="listen-ip" value="0.0.0.0"/>
-<param name="listen-port" value="8021"/>
-<param name="password" value="ClueCon"/>
+<settings>
+ <param name="bind-params" value="ip=0.0.0.0"/>
+</settings>

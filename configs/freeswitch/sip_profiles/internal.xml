@@ -94,7 +94,7 @@
     <param name="outbound-codec-prefs" value="$${global_codec_prefs}"/>
     <param name="rtp-timer-name" value="soft"/>
     <!-- ip address to use for rtp, DO NOT USE HOSTNAMES ONLY IP ADDRESSES -->
-    <param name="rtp-ip" value="$${local_ip_v4}"/>
+   <param name="rtp-ip" value="$${local_ip_v4}"/>
     <!-- ip address to bind to, DO NOT USE HOSTNAMES ONLY IP ADDRESSES -->
     <param name="sip-ip" value="$${local_ip_v4}"/>
     <param name="hold-music" value="$${hold_music}"/>
@@ -295,6 +295,8 @@
     -->
     <param name="ext-rtp-ip" value="$${external_rtp_ip}"/>
     <param name="ext-sip-ip" value="$${external_sip_ip}"/>
+        <!-- <param name="ext-rtp-ip" value="0.0.0.0"/>
+    <param name="ext-sip-ip" value="0.0.0.0"/> -->
 
     <!-- rtp inactivity timeout -->
     <param name="rtp-timeout-sec" value="300"/>

@@ -1,0 +1,10 @@
+<domain name="10.89.86.111">
+  <user id="restaurant">
+    <params>
+      <param name="password" value="1234"/>
+    </params>
+    <variables>
+      <variable name="user_context" value="default"/>
+    </variables>
+  </user>
+</domain>

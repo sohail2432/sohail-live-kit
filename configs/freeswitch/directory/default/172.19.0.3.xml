@@ -1,0 +1,26 @@
+<domain name="172.19.0.3">
+  <params>
+    <!-- optional domain-level params -->
+  </params>
+  <groups>
+    <!-- optional group definitions -->
+  </groups>
+  <users>
+    <user id="restaurant">
+      <params>
+        <param name="password" value="1234"/>
+        <param name="vm-password" value="1234"/>
+      </params>
+      <variables>
+        <variable name="toll_allow" value="domestic,international,local"/>
+        <variable name="accountcode" value="restaurant"/>
+        <variable name="user_context" value="default"/>
+        <variable name="effective_caller_id_name" value="Restaurant"/>
+        <variable name="effective_caller_id_number" value="1000"/>
+        <variable name="outbound_caller_id_name" value="Restaurant"/>
+        <variable name="outbound_caller_id_number" value="1000"/>
+        <variable name="callgroup" value="techsupport"/>
+      </variables>
+    </user>
+  </users>
+</domain>

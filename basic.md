@@ -20,11 +20,20 @@ docker-compose logs -f backend
 <!-- Login Docker Freeswitch -->
 
 docker exec -it vocare-freeswitch-1 sh
+
+fs_cli
+sofia status
+sofia status profile external
+show registrations
+sudo sngrep
+
+docker exec -it vocare_freeswitch_1 /bin/sh
 <!-- Permission -->
 sudo chmod -R a+r freeswitch-config/tls
 sudo chmod -R a+X freeswitch-config/tls
 sudo chmod -R 755 freeswitch-config/tls
 sudo chmod -R 755 logs
+sudo chown -R smart:smart /home/smart/WORKING/vocare/configs/freeswitch/tls
 sudo chown -R smart:smart /home/smart/WORKING/vocare/configs/freeswitch/tls
 
 
